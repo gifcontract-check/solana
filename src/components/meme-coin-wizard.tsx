@@ -207,7 +207,7 @@ const TokenFormStep: FC<{ onSubmit: (data: TokenFormData) => void }> = ({ onSubm
                   <FormItem><FormControl><Input placeholder="https://twitter.com/yourcoin" {...field} /></FormControl><FormMessage /></FormItem>
               )} />
               <FormField control={form.control} name="telegram" render={({ field }) => (
-                  <FormItem><FormControl><Input placeholder="https://t.me/yourcoin" {...field} /></FormControl><FormMessage /></FormMessage>
+                  <FormItem><FormControl><Input placeholder="https://t.me/yourcoin" {...field} /></FormControl><FormMessage /></FormItem>
               )} />
             </div>
           </div>
