@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useTransition, useEffect, type FC } from 'react';
@@ -15,7 +16,7 @@ import { useToast } from '@/hooks/use-toast';
 import { verifyPaymentAction } from '@/app/actions';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { SolanaIcon } from './icons';
-import { CheckCircle2, Copy, ExternalLink, Loader2, UploadCloud, Wallet, XCircle } from 'lucide-react';
+import { CheckCircle2, Copy, ExternalLink, Loader2, Sparkles, UploadCloud, Wallet, XCircle } from 'lucide-react';
 import { Progress } from './ui/progress';
 
 const tokenSchema = z.object({
@@ -32,7 +33,7 @@ const tokenSchema = z.object({
 
 type TokenFormData = z.infer<typeof tokenSchema>;
 
-type Step = 'connect' | 'form' | 'payment' | 'verifying' | 'deploying' | 'summary';
+type Step = 'form' | 'payment' | 'verifying' | 'deploying' | 'summary';
 
 type DeploymentResult = {
   tokenAddress: string;
@@ -41,31 +42,19 @@ type DeploymentResult = {
 };
 
 export function MemeCoinWizard() {
-  const [step, setStep] = useState<Step>('connect');
+  const [step, setStep] = useState<Step>('form');
   const [formData, setFormData] = useState<TokenFormData | null>(null);
-  const [walletAddress, setWalletAddress] = useState<string | null>(null);
+  const [walletAddress, setWalletAddress] = useState<string>('dummy-wallet-address'); // Dummy address
   const [deploymentResult, setDeploymentResult] = useState<DeploymentResult | null>(null);
-  const { toast } = useToast();
 
-  const handleConnectWallet = () => {
-    // Simulate wallet connection
-    const fakeAddress = `sim_${Math.random().toString(36).substring(2, 9)}...${Math.random().toString(36).substring(2, 6)}`;
-    setWalletAddress(fakeAddress);
-    setStep('form');
-    toast({ title: "Wallet Connected", description: `Connected with address: ${fakeAddress}` });
-  };
-  
   const handleReset = () => {
-    setStep('connect');
+    setStep('form');
     setFormData(null);
-    setWalletAddress(null);
     setDeploymentResult(null);
   }
 
   const renderStep = () => {
     switch (step) {
-      case 'connect':
-        return <ConnectStep onConnect={handleConnectWallet} />;
       case 'form':
         return <TokenFormStep onSubmit={(data) => { setFormData(data); setStep('payment'); }} />;
       case 'payment':
@@ -97,25 +86,6 @@ export function MemeCoinWizard() {
   );
 }
 
-
-const ConnectStep: FC<{ onConnect: () => void }> = ({ onConnect }) => (
-  <>
-    <CardHeader className="text-center">
-      <div className="mx-auto bg-primary/10 rounded-full p-3 w-fit mb-4">
-        <Wallet className="h-8 w-8 text-primary" />
-      </div>
-      <CardTitle className="text-2xl">Connect Your Wallet</CardTitle>
-      <CardDescription>You need a Solana wallet to create your meme coin.</CardDescription>
-    </CardHeader>
-    <CardContent className="flex flex-col items-center gap-4">
-       <Button size="lg" onClick={onConnect}>
-        <Wallet className="mr-2 h-5 w-5" /> Connect Phantom
-      </Button>
-       <p className="text-xs text-muted-foreground">Other wallets (Solflare, Backpack) supported.</p>
-    </CardContent>
-  </>
-);
-
 const TokenFormStep: FC<{ onSubmit: (data: TokenFormData) => void }> = ({ onSubmit }) => {
   const form = useForm<TokenFormData>({
     resolver: zodResolver(tokenSchema),
@@ -138,13 +108,36 @@ const TokenFormStep: FC<{ onSubmit: (data: TokenFormData) => void }> = ({ onSubm
         onSubmit(data);
     });
   };
+
+  const generateWithAI = () => {
+    // This is a mock implementation. In a real app, you would call an AI service.
+    const ideas = [
+        { name: 'Cosmic Cat', symbol: 'COCAT', description: 'A cat that has seen the secrets of the universe.' },
+        { name: 'Rocket Doge', symbol: 'RDOGE', description: 'To the moon and beyond, on a rocket fueled by memes.' },
+        { name: 'Pixel Pirate', symbol: 'PIXEL', description: 'Sailing the digital seas in search of blockchain treasure.' },
+        { name: 'Quantum Quokka', symbol: 'QUOK', description: 'The happiest and most fundamentally uncertain animal in crypto.' },
+    ];
+    const idea = ideas[Math.floor(Math.random() * ideas.length)];
+    form.setValue('name', idea.name);
+    form.setValue('symbol', idea.symbol);
+    form.setValue('description', idea.description);
+    form.setValue('supply', Math.floor(Math.random() * (1000000000 - 1000000) + 1000000));
+  }
   
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(processSubmit)}>
         <CardHeader>
-          <CardTitle>Create Your Meme Coin</CardTitle>
-          <CardDescription>Fill in the details for your new SPL token.</CardDescription>
+          <div className="flex justify-between items-start">
+            <div>
+              <CardTitle>Create Your Meme Coin</CardTitle>
+              <CardDescription>Fill in the details for your new SPL token.</CardDescription>
+            </div>
+            <Button type="button" variant="outline" size="sm" onClick={generateWithAI}>
+                <Sparkles className="mr-2 h-4 w-4" />
+                Generate with AI
+            </Button>
+          </div>
         </CardHeader>
         <CardContent className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -214,7 +207,7 @@ const TokenFormStep: FC<{ onSubmit: (data: TokenFormData) => void }> = ({ onSubm
                   <FormItem><FormControl><Input placeholder="https://twitter.com/yourcoin" {...field} /></FormControl><FormMessage /></FormItem>
               )} />
               <FormField control={form.control} name="telegram" render={({ field }) => (
-                  <FormItem><FormControl><Input placeholder="https://t.me/yourcoin" {...field} /></FormControl><FormMessage /></FormItem>
+                  <FormItem><FormControl><Input placeholder="https://t.me/yourcoin" {...field} /></FormControl><FormMessage /></FormMessage>
               )} />
             </div>
           </div>
@@ -250,8 +243,10 @@ const PaymentStep: FC<{ onVerified: () => void, walletAddress: string }> = ({ on
   };
   
   const copyToClipboard = () => {
-    navigator.clipboard.writeText(paymentAddress);
-    toast({title: "Copied!", description: "Payment address copied to clipboard."})
+    if (navigator.clipboard) {
+        navigator.clipboard.writeText(paymentAddress);
+        toast({title: "Copied!", description: "Payment address copied to clipboard."})
+    }
   }
 
   return (
@@ -349,8 +344,10 @@ const DeployingStep: FC<{ onDeployed: (result: DeploymentResult) => void }> = ({
 const SummaryStep: FC<{ formData: TokenFormData, deploymentResult: DeploymentResult, onReset: () => void }> = ({ formData, deploymentResult, onReset }) => {
     const { toast } = useToast();
     const copyToClipboard = (text: string, name: string) => {
-        navigator.clipboard.writeText(text);
-        toast({title: "Copied!", description: `${name} copied to clipboard.`})
+        if (navigator.clipboard) {
+            navigator.clipboard.writeText(text);
+            toast({title: "Copied!", description: `${name} copied to clipboard.`})
+        }
     }
   return (
     <>
