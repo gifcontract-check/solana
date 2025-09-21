@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useState, useTransition, useEffect, type FC } from 'react';
@@ -26,6 +25,7 @@ const tokenSchema = z.object({
   decimals: z.coerce.number().min(0, "Decimals must be between 0 and 9").max(9, "Decimals must be between 0 and 9"),
   description: z.string().min(10, "Description must be at least 10 characters").max(500, "Description must be 500 characters or less"),
   logo: z.any().refine(files => files?.length > 0 ? files?.[0]?.size <= 5000000 : true, `Max image size is 5MB.`).optional(),
+  walletAddress: z.string().regex(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/, "Please enter a valid Solana wallet address."),
   twitter: z.string().url({ message: "Please enter a valid URL." }).optional().or(z.literal('')),
   telegram: z.string().url({ message: "Please enter a valid URL." }).optional().or(z.literal('')),
   website: z.string().url({ message: "Please enter a valid URL." }).optional().or(z.literal('')),
@@ -44,7 +44,6 @@ type DeploymentResult = {
 export function MemeCoinWizard() {
   const [step, setStep] = useState<Step>('form');
   const [formData, setFormData] = useState<TokenFormData | null>(null);
-  const [walletAddress, setWalletAddress] = useState<string>('dummy-wallet-address'); // Dummy address
   const [deploymentResult, setDeploymentResult] = useState<DeploymentResult | null>(null);
 
   const handleReset = () => {
@@ -58,7 +57,7 @@ export function MemeCoinWizard() {
       case 'form':
         return <TokenFormStep onSubmit={(data) => { setFormData(data); setStep('payment'); }} />;
       case 'payment':
-        return <PaymentStep onVerified={() => setStep('deploying')} walletAddress={walletAddress!} />;
+        return <PaymentStep onVerified={() => setStep('deploying')} walletAddress={formData!.walletAddress} />;
       case 'verifying':
         return <VerifyingStep />;
       case 'deploying':
@@ -95,6 +94,7 @@ const TokenFormStep: FC<{ onSubmit: (data: TokenFormData) => void }> = ({ onSubm
       supply: 1000000,
       decimals: 9,
       description: '',
+      walletAddress: '',
       twitter: '',
       telegram: '',
       website: ''
@@ -140,6 +140,19 @@ const TokenFormStep: FC<{ onSubmit: (data: TokenFormData) => void }> = ({ onSubm
           </div>
         </CardHeader>
         <CardContent className="space-y-6">
+          <FormField control={form.control} name="walletAddress" render={({ field }) => (
+            <FormItem>
+              <FormLabel>Your Solana Wallet Address</FormLabel>
+              <FormControl>
+                <div className="relative">
+                  <Wallet className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                  <Input placeholder="Enter your wallet address to receive the tokens" {...field} className="pl-10" />
+                </div>
+              </FormControl>
+              <FormDescription>This is where your new meme coins will be sent.</FormDescription>
+              <FormMessage />
+            </FormItem>
+          )} />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <FormField control={form.control} name="name" render={({ field }) => (
               <FormItem>
@@ -372,6 +385,13 @@ const SummaryStep: FC<{ formData: TokenFormData, deploymentResult: DeploymentRes
                 <span className="text-muted-foreground">Total Supply:</span>
                 <span className="font-semibold">{Number(formData.supply).toLocaleString()} ${formData.symbol}</span>
             </div>
+            <div className="flex justify-between items-center">
+                <span className="text-muted-foreground">Your Wallet:</span>
+                <div className="flex items-center gap-2 font-mono">
+                    <span className="truncate max-w-[150px] md:max-w-xs">{formData.walletAddress}</span>
+                    <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => copyToClipboard(formData.walletAddress, 'Wallet Address')}><Copy className="h-4 w-4"/></Button>
+                </div>
+            </div>
              <div className="flex justify-between items-center">
                 <span className="text-muted-foreground">Deployment TX:</span>
                 <a href={deploymentResult.solscanLink} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline flex items-center gap-1">
@@ -393,3 +413,5 @@ const SummaryStep: FC<{ formData: TokenFormData, deploymentResult: DeploymentRes
     </>
   );
 };
+
+    
