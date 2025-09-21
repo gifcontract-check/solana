@@ -18,7 +18,7 @@ export async function verifyPaymentAction(transactionId: string, senderWalletAdd
   if (!isTransactionDetailsCorrect) {
     return {
       isValid: false,
-      message: 'Transaction not found or details are incorrect. Please use "valid-tx" for the Transaction ID to simulate a successful verification.'
+      message: 'Transaction not found or details are incorrect. Please double check your transaction ID.'
     };
   }
   

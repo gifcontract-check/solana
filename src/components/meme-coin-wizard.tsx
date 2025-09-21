@@ -291,7 +291,7 @@ const PaymentStep: FC<{ onVerified: () => void, walletAddress: string }> = ({ on
         <div className="space-y-2">
           <Label htmlFor="txId">Transaction ID</Label>
           <Input id="txId" value={transactionId} onChange={(e) => setTransactionId(e.target.value)} placeholder="Enter the transaction ID after sending" />
-          <p className="text-xs text-muted-foreground">For simulation, use 'valid-tx' to succeed.</p>
+          
         </div>
       </CardContent>
       <CardFooter>
@@ -413,5 +413,3 @@ const SummaryStep: FC<{ formData: TokenFormData, deploymentResult: DeploymentRes
     </>
   );
 };
-
-    

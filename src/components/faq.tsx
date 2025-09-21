@@ -17,10 +17,6 @@ export function Faq() {
     {
       question: "Do I need a wallet?",
       answer: "Yes, you need a Solana-compatible wallet like Phantom, Solflare, or Backpack to pay the fee and to receive the total supply of your newly created token."
-    },
-    {
-      question: "Is my token listed on an exchange?",
-      answer: "No, launching your token here only creates it on the Solana blockchain. To get it listed on a decentralized exchange (DEX) like Raydium or Orca, you will need to create a liquidity pool, which is a separate process."
     }
   ];
 
